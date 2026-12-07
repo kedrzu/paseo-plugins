@@ -53,6 +53,9 @@ configuration in the root, and code under `client/`, `server/` and `shared/`.
   back.
 - **Git:** Conventional Commits, pull requests squash-merged into `main`. The nzyme pin moves with a
   commit made by `bunx @nzyme/cli submodule bump --source origin/main`.
+- **Package updates:** weekly, Fridays 09:00 (Europe/Warsaw). A Paseo schedule, created per machine,
+  runs `/dev:update-packages` in a fresh worktree; the run lands its own pull request once CI is green.
+  The repository's part of the run is `.claude/schedules/update-packages.md`.
 - **Agents:** `CLAUDE.md`, the skills under `.claude/skills/`.
 
 ## Decisions
