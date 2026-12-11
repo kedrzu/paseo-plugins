@@ -1,6 +1,6 @@
 # Package Update Notes
 
-Last updated: 2026-12-07
+Last updated: 2026-12-11
 
 ## General Rules
 
@@ -64,6 +64,14 @@ Follow `nzyme/docs/package_update.md` → "nx — through `nx migrate`, and keep
 Run it non-interactively with `CI=true NX_NO_CLOUD=true bun nx migrate <version> </dev/null`, then put
 back the `^` that it strips from the range.
 
+### The lockfile — never a bare `bun update`
+
+The root `bun.lock` also resolves every nzyme workspace. A bare `bun update` moves hundreds of
+nzyme's transitive dependencies (AWS SDK, Babel, …) and rewrites the root's ranges to the newest
+versions, including the host-capped `zod` and `@types/react`. To move one root package within its
+range, run `bun update <pkg>`, restore its range in `package.json` with `git checkout`, then
+`bun install`: the lockfile keeps the new resolution.
+
 ## Known Issues
 
 Version-specific failures from past attempts. Never retry a listed version; delete the entry when a
@@ -78,5 +86,5 @@ newer version fixes it. One `###` per package and attempted version.
     literal for `Octokit`;
   - `typescript(no-meaningless-void-operator)` in `packages/dom-utils/src/animateOnce.ts`.
     This repository's own lint passes.
-- **Notes**: nzyme's notebook does not record this yet. Retry once nzyme's root is on these
-  versions (or newer) and the submodule pin includes the change.
+- **Notes**: nzyme's `main` is on oxlint 1.97.0, oxlint-tsgolint 7.0.2009 and oxfmt 0.82.0 since
+  2026-12-11; the pin (`755b27a3`) is not yet. Retry once the submodule pin includes that change.
