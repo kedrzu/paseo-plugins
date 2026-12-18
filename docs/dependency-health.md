@@ -19,11 +19,11 @@ its situation changes; a `pending` one goes into every run report.
 - **Found**: 2026-12-07, full review
 - **Used in**: the root (`tsgo`, the whole build and typecheck)
 - **Evidence**: `microsoft/typescript-go` is archived, and the package has been frozen at
-  `7.0.0-dev.20260707.2` since 2026-07-07. Checked on 2026-12-07:
-  - `typescript` is now `latest` 7.0.2 and `rc` 7.1.1-rc;
+  `7.0.0-dev.20260707.2` since 2026-07-07. Checked on 2026-12-18:
+  - `typescript` 7.1 is stable (`latest` 7.1.2);
   - typescript-eslint [#12803](https://github.com/typescript-eslint/typescript-eslint/pull/12803) has
     merged;
-  - Volar [#6170](https://github.com/vuejs/language-tools/pull/6170) is still open.
+  - Volar [#6170](https://github.com/vuejs/language-tools/pull/6170) is still an open draft.
 - **Successor**: `typescript` 7.1, which ships the native compiler as `tsc` together with an API
 - **Recommendation**: keep. nzyme owns this migration (`nzyme/docs/dependency-health.md`), and this
   root follows it.
