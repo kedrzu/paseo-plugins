@@ -26,8 +26,9 @@ that takes minutes.
 1. Anything that is not an agent session (`claude --version`, `claude auth status`, which Paseo runs
    with short timeouts) execs the real `claude` at once. A session is recognised by the Agent SDK's
    `--input-format` flag and `PASEO_AGENT_ID` in the environment.
-2. For a session, `src/main.ts` connects to the local daemon (address from `$PASEO_HOME/paseo.pid`,
-   token from `$PASEO_HOME/local-credential`, as the `paseo` CLI does), looks up the agent's
+2. For a session, `src/main.ts` connects to the local daemon as the `paseo` CLI does (the owner
+   socket named in `$PASEO_HOME/paseo.pid`; before Paseo 0.22, the listen address there with the token
+   from `$PASEO_HOME/local-credential`), looks up the agent's
    workspace and polls its setup status while it is `running`.
 3. Then it execs the real `claude` (the first one on `PATH` or in the usual install locations,
    skipping this directory) with the original arguments.

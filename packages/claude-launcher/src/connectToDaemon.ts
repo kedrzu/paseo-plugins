@@ -9,18 +9,19 @@ type DaemonClient = ReturnType<typeof createHostClient>;
 const CONNECT_TIMEOUT_MS = 5000;
 
 /**
- * Connects to the local Paseo daemon the way the `paseo` CLI does: the listen address from the
- * daemon's `paseo.pid` lock and the token from `local-credential`, both in the Paseo home.
+ * Connects to the local Paseo daemon the way the `paseo` CLI does. Since 0.22 the daemon publishes an
+ * owner socket in its `paseo.pid` lock, and reaching it is the authentication. An older daemon has only
+ * the listen address there, and the token in `local-credential`.
  */
 export async function connectToDaemon(paseoHome: string): Promise<DaemonClient> {
     const lock: unknown = JSON.parse(await readFile(join(paseoHome, 'paseo.pid'), 'utf8'));
-    const listen = readListenAddress(lock);
-    const token = (await readFile(join(paseoHome, 'local-credential'), 'utf8')).trim();
+    const ownerEndpoint = readOwnerEndpoint(lock);
+    const token = ownerEndpoint ? null : (await readFile(join(paseoHome, 'local-credential'), 'utf8')).trim();
 
-    const client = createHostClient(listen, {
+    const client = createHostClient(ownerEndpoint ?? readListenAddress(lock), {
         clientId: 'cid_wait_for_setup',
         clientType: 'cli',
-        localCredential: () => token,
+        ...(token ? { localCredential: () => token } : {}),
         connectTimeoutMs: CONNECT_TIMEOUT_MS,
         reconnect: { enabled: false },
     });
@@ -32,6 +33,20 @@ export async function connectToDaemon(paseoHome: string): Promise<DaemonClient> 
         await client.close();
         throw error;
     }
+}
+
+/** The path of the owner socket (a named pipe on Windows), or null for a daemon older than 0.22. */
+export function readOwnerEndpoint(lock: unknown): string | null {
+    if (
+        typeof lock === 'object' &&
+        lock !== null &&
+        'ownerEndpoint' in lock &&
+        typeof lock.ownerEndpoint === 'string' &&
+        lock.ownerEndpoint
+    ) {
+        return lock.ownerEndpoint;
+    }
+    return null;
 }
 
 function readListenAddress(lock: unknown): string {
