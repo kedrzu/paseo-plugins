@@ -19,7 +19,7 @@ its situation changes; a `pending` one goes into every run report.
 - **Found**: 2026-12-07, full review
 - **Used in**: the root (`tsgo`, the whole build and typecheck)
 - **Evidence**: `microsoft/typescript-go` is archived, and the package has been frozen at
-  `7.0.0-dev.20260707.2` since 2026-07-07. Checked on 2026-12-18:
+  `7.0.0-dev.20260707.2` since 2026-07-07. Checked on 2026-12-25:
   - `typescript` 7.1 is stable (`latest` 7.1.2);
   - typescript-eslint [#12803](https://github.com/typescript-eslint/typescript-eslint/pull/12803) has
     merged;
