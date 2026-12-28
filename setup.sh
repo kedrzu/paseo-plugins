@@ -49,6 +49,15 @@ require_bun_floor() {
 
 require_bun_floor
 
+# --- Unresolved conflicts ---
+#
+# A tree with conflict markers cannot be built, and the install below would replace a conflicted
+# `bun.lock` with a freshly resolved one.
+if [ -n "$(git ls-files --unmerged)" ]; then
+    echo "❌ This checkout has unresolved conflicts (git status lists them). Resolve them, then run setup again."
+    exit 1
+fi
+
 # --- Worktree: catch up with origin/main, copy local files ---
 #
 # Worktrees only: in the main checkout the branch you are on is a deliberate choice, and setup has no
@@ -95,7 +104,12 @@ if [ "$CI" != "true" ] && [ "$repo_root" != "$(pwd -P)" ]; then
         # A fresh worktree fast-forwards. A rerun on a branch carrying real work may not merge cleanly;
         # a conflict under `set -e` would leave a half-merged tree, so an unclean merge is rolled back
         # and reported instead.
-        if git merge --quiet --no-edit origin/main; then
+        #
+        # A merge already in progress is ruled out first: git refuses a second one, and the rollback would
+        # discard it together with the conflicts somebody resolved.
+        if git rev-parse --verify --quiet MERGE_HEAD > /dev/null; then
+            warn "Not caught up: $branch has a merge in progress, left as it is: the build reflects the working tree. Commit that merge, then run setup again."
+        elif git merge --quiet --no-edit origin/main; then
             echo "✅ Up to date with origin/main"
         else
             git merge --abort 2> /dev/null || true
@@ -128,7 +142,12 @@ if [ "$CI" != "true" ]; then
     echo ""
     echo "📦 Checking out the pinned submodule commits..."
     echo ""
-    git submodule update --init --recursive --checkout
+    # A checkout of the pin would discard a merge in progress inside the submodule.
+    if [ -n "$(git submodule foreach --quiet 'git rev-parse --verify --quiet MERGE_HEAD || true')" ]; then
+        warn "nzyme not moved to its pin: it has a merge in progress. Commit it, git add nzyme here, then run setup again."
+    else
+        git submodule update --init --recursive --checkout
+    fi
 fi
 
 # --- Build ---
