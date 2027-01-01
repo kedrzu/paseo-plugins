@@ -1,6 +1,6 @@
 # Package Update Notes
 
-Last updated: 2026-12-25
+Last updated: 2027-01-01
 
 ## General Rules
 
@@ -86,5 +86,5 @@ newer version fixes it. One `###` per package and attempted version.
     literal for `Octokit`;
   - `typescript(no-meaningless-void-operator)` in `packages/dom-utils/src/animateOnce.ts`.
     This repository's own lint passes.
-- **Notes**: nzyme's `main` is on oxlint 1.98.0, oxlint-tsgolint 7.1.2000 and oxfmt 0.83.0 (checked
-  2026-12-25); the pin (`755b27a3`) is not yet. Retry once the submodule pin includes that change.
+- **Notes**: nzyme's `main` is on oxlint 1.99.0, oxlint-tsgolint 7.1.2000 and oxfmt 0.84.0 (checked
+  2027-01-01); the pin (`755b27a3`) is not yet. Retry once the submodule pin includes that change.
